@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GraftHub — Варфрейм главной страницы v6</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; font-size: 14px; background: #f0f0ec; color: #1a1a1a; }
+
+    .meta-bar { background: #1a1a1a; color: #fff; padding: 10px 24px; font-size: 12px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .meta-label { font-weight: 700; }
+    .meta-sub { opacity: 0.5; margin-left: 12px; }
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #aaa; cursor: pointer; user-select: none; }
+    .toggle { width: 36px; height: 20px; background: #444; border-radius: 10px; position: relative; transition: background 0.2s; }
+    .toggle.on { background: #4a90e2; }
+    .toggle::after { content: ''; position: absolute; width: 14px; height: 14px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: left 0.2s; }
+    .toggle.on::after { left: 19px; }
+
+    .page-wrap { max-width: 1120px; margin: 24px auto 48px; background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.07); }
+
+    .sec-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #bbb; margin-bottom: 14px; }
+
+    /* TYPOGRAPHY */
+    .t-display { font-size: 52px; font-weight: 800; line-height: 1.08; letter-spacing: -1.5px; color: #1a1a1a; }
+    .t-h2 { font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -0.3px; color: #1a1a1a; }
+    .t-h3 { font-size: 16px; font-weight: 700; color: #1a1a1a; line-height: 1.3; }
+    .t-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #888; }
+    .t-body { font-size: 14px; color: #555; line-height: 1.75; }
+    .t-small { font-size: 12px; color: #999; line-height: 1.6; }
+    .t-link { color: #4a90e2; cursor: pointer; font-size: 13px; font-weight: 500; }
+
+    /* BADGES */
+    .badge { display: inline-flex; align-items: center; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; gap: 4px; }
+    .b-green { background: #e6f4ea; color: #2d7a3f; }
+    .b-blue { background: #e8f0fb; color: #1a5cb5; }
+    .b-gray { background: #f2f2ef; color: #666; border: 1px solid #e4e4e0; }
+    .b-purple { background: #f0eefe; color: #5b3fb5; }
+    .b-amber { background: #fff7e0; color: #a06800; }
+    .b-dark { background: #1a1a1a; color: #fff; }
+
+    /* IMAGES */
+    .img-ph { background: #e4e4e0; border-radius: 8px; }
+
+    /* BUTTONS */
+    .btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 11px 20px; cursor: pointer; white-space: nowrap; }
+    .btn-dark { background: #1a1a1a; color: #fff; }
+    .btn-ghost { border: 1.5px solid #ddd; color: #555; background: transparent; }
+    .btn-ghost-white { border: 1.5px solid rgba(255,255,255,0.3); color: #fff; background: transparent; }
+    .btn-white { background: #fff; color: #1a1a1a; }
+
+    /* DIVIDER */
+    .divider { height: 1px; background: #f0f0ec; margin: 0; }
+
+    /* ANNOTATIONS */
+    .note { display: none; position: absolute; right: 20px; top: 16px; background: #fffbf0; border: 1px solid #f0c040; color: #7a5500; border-radius: 10px; padding: 10px 14px; font-size: 11px; max-width: 230px; line-height: 1.65; z-index: 20; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .note.left { right: auto; left: 20px; }
+    .note.bottom { top: auto; bottom: 16px; }
+    .notes-on .note { display: block; }
+
+    /* ─── NAV ─── */
+    nav { background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 18px 40px; border-bottom: 1px solid #f0f0ec; }
+    .logo { font-size: 18px; font-weight: 900; letter-spacing: -0.8px; color: #1a1a1a; }
+    .logo span { color: #4a90e2; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-link { font-size: 13px; color: #666; cursor: pointer; font-weight: 500; }
+    .nav-link:hover { color: #1a1a1a; }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+
+    /* ─── HERO: CLASSIC FULL ─── */
+    .hero { padding: 64px 40px 0; background: #fff; position: relative; }
+    .hero-content { max-width: 680px; margin-bottom: 40px; }
+    .hero-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+
+    /* Search bar */
+    .search-hero { display: flex; background: #fff; border: 1.5px solid #e0e0dc; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    .search-hero-inner { display: flex; flex: 1; align-items: center; }
+    .search-field { flex: 1; display: flex; align-items: center; padding: 0 18px; gap: 10px; border-right: 1px solid #ebebeb; }
+    .search-field-icon { color: #bbb; font-size: 16px; flex-shrink: 0; }
+    .search-field input { border: none; outline: none; font-size: 14px; color: #1a1a1a; background: transparent; width: 100%; padding: 16px 0; }
+    .search-field input::placeholder { color: #bbb; }
+    .search-select { padding: 0 18px; border-right: 1px solid #ebebeb; display: flex; align-items: center; gap: 8px; }
+    .search-select select { border: none; outline: none; font-size: 13px; color: #555; background: transparent; cursor: pointer; padding: 16px 0; min-width: 130px; }
+    .search-submit { background: #1a1a1a; color: #fff; font-size: 14px; font-weight: 700; padding: 0 32px; border: none; cursor: pointer; white-space: nowrap; letter-spacing: -0.2px; }
+    .search-submit:hover { background: #333; }
+
+    .search-hints { display: flex; align-items: center; gap: 8px; padding: 14px 0 0; flex-wrap: wrap; }
+    .search-hint-label { font-size: 11px; color: #bbb; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Hero bottom stats */
+    .hero-stats { display: flex; gap: 0; border-top: 1px solid #f0f0ec; margin-top: 40px; }
+    .hero-stat-item { flex: 1; padding: 20px 0; display: flex; flex-direction: column; gap: 4px; }
+    .hero-stat-item + .hero-stat-item { border-left: 1px solid #f0f0ec; padding-left: 32px; }
+    .hero-stat-n { font-size: 30px; font-weight: 800; letter-spacing: -0.8px; color: #1a1a1a; }
+    .hero-stat-l { font-size: 12px; color: #999; }
+
+    /* ─── STORIES GRID ─── */
+    .stories-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .story-card { border: 1px solid #ebebeb; border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+    .story-img { background: #e4e4e0; flex-shrink: 0; }
+    .story-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .story-person { display: flex; align-items: center; gap: 10px; }
+    .story-stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+    .story-stat-box { background: #f5f5f2; border-radius: 6px; padding: 7px 4px; text-align: center; }
+    .story-stat-n { font-size: 12px; font-weight: 700; color: #1a1a1a; }
+    .story-stat-l { font-size: 9px; color: #aaa; margin-top: 1px; }
+
+    /* ─── CLINICS GRID ─── */
+    .clinics-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .clinic-card { border: 1px solid #ebebeb; border-radius: 14px; overflow: hidden; background: #fff; }
+    .clinic-img { background: #e4e4e0; }
+    .clinic-info { padding: 14px; }
+
+    /* ─── QUIZ STRIP ─── */
+    .quiz-strip { background: #1a1a1a; color: #fff; display: grid; grid-template-columns: 1fr 1px 1fr; position: relative; }
+    .quiz-panel { padding: 40px 44px; display: flex; flex-direction: column; gap: 16px; }
+    .quiz-sep { background: #2e2e2e; }
+
+    /* ─── METHODS GRID ─── */
+    .methods-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .method-card { border: 1px solid #ebebeb; border-radius: 14px; padding: 22px; background: #fff; position: relative; overflow: hidden; }
+    .method-card.accent-bg { background: #fafaf8; }
+    .method-accent-bar { position: absolute; top: 0; left: 0; width: 3px; height: 100%; }
+    .method-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+
+    /* ─── BLOG GRID ─── */
+    .blog-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; }
+    .blog-featured { border: 1px solid #ebebeb; border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; }
+    .blog-small-stack { display: flex; flex-direction: column; gap: 14px; }
+    .blog-small { border: 1px solid #ebebeb; border-radius: 14px; overflow: hidden; background: #fff; display: flex; gap: 14px; padding: 18px; align-items: flex-start; flex: 1; }
+    .blog-small-img { background: #e4e4e0; border-radius: 8px; flex-shrink: 0; }
+
+    /* ─── CTA BANNER ─── */
+    .cta-banner { background: #f5f5f2; padding: 52px 40px; display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; }
+
+    /* ─── FOOTER ─── */
+    footer { background: #1a1a1a; color: #fff; padding: 44px 40px 28px; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 32px; margin-bottom: 32px; }
+    .footer-col-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #444; margin-bottom: 14px; }
+    .footer-link { font-size: 13px; color: #777; margin-bottom: 9px; cursor: pointer; display: block; }
+    .footer-link:hover { color: #fff; }
+    .footer-bottom { border-top: 1px solid #222; padding-top: 20px; display: flex; justify-content: space-between; font-size: 11px; color: #444; }
+  </style>
+</head>
+<body>
+
+<div class="meta-bar">
+  <div>
+    <span class="meta-label">GraftHub</span>
+    <span class="meta-sub">Варфрейм главной · editorial-позиционирование · v8</span>
+  </div>
+  <div class="toggle-wrap" onclick="toggleNotes()">
+    <span>Аннотации</span>
+    <div class="toggle" id="tog"></div>
+  </div>
+</div>
+
+<div class="page-wrap" id="main">
+
+  <!-- NAV -->
+  <nav>
+    <div class="logo">Graft<span>Hub</span></div>
+    <div class="nav-links">
+      <span class="nav-link">Истории</span>
+      <span class="nav-link">Методы</span>
+      <span class="nav-link">Клиники</span>
+      <span class="nav-link">Статьи и исследования</span>
+    </div>
+    <div class="nav-right"></div>
+  </nav>
+
+  <!-- ─── БЛОК 1: HERO ─── -->
+  <section class="hero" style="position: relative;">
+    <div class="note">Классический герой: заголовок → суть → поиск → подсказки → статистика. Поиск — утилитарный якорь под редакционным текстом, а не конкурирует с ним в отдельной колонке.</div>
+
+    <div class="hero-content" style="max-width: 100%; text-align: center;">
+      <div class="sec-tag" style="text-align: center;">Блок 1 · Герой</div>
+      <h1 class="t-display" style="margin-bottom: 20px;">
+        Разберись в выпадении волос<br>раньше, чем примешь решение
+      </h1>
+      <p class="t-body" style="font-size: 16px; line-height: 1.65; color: #777; display: inline-block;">
+        Редакционный портал о трихологии для мужчин.<br>Реальный опыт пациентов, честные сравнения методов.
+      </p>
+    </div>
+
+    <!-- SEARCH -->
+    <div style="max-width: 820px; margin: 0 auto 16px;">
+      <div class="search-hero">
+        <div class="search-hero-inner">
+          <div class="search-field" style="flex: 2;">
+            <span class="search-field-icon">🔍</span>
+            <input type="text" placeholder="Найти клинику, метод или историю...">
+          </div>
+          <div class="search-select">
+            <select>
+              <option>Москва</option>
+              <option>Санкт-Петербург</option>
+              <option>Краснодар</option>
+              <option>Турция</option>
+              <option>Весь мир</option>
+            </select>
+          </div>
+          <div class="search-select">
+            <select>
+              <option>Любой метод</option>
+              <option>FUE</option>
+              <option>DHI</option>
+              <option>Сапфировый FUE</option>
+              <option>PRP-терапия</option>
+              <option>Миноксидил</option>
+            </select>
+          </div>
+        </div>
+        <button class="search-submit">Найти →</button>
+      </div>
+      <div class="search-hints">
+        <span class="search-hint-label">Популярное:</span>
+        <span class="badge b-gray" style="cursor:pointer;">FUE в Москве</span>
+        <span class="badge b-gray" style="cursor:pointer;">DHI в СПб</span>
+        <span class="badge b-gray" style="cursor:pointer;">Турция дешевле</span>
+        <span class="badge b-gray" style="cursor:pointer;">Норвуд 3</span>
+        <span class="badge b-gray" style="cursor:pointer;">Миноксидил отзывы</span>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="hero-stats">
+      <div class="hero-stat-item">
+        <span class="hero-stat-n">3 500+</span>
+        <span class="hero-stat-l">верифицированных отзывов</span>
+      </div>
+      <div class="hero-stat-item">
+        <span class="hero-stat-n">247</span>
+        <span class="hero-stat-l">клиник в базе</span>
+      </div>
+      <div class="hero-stat-item">
+        <span class="hero-stat-n">5</span>
+        <span class="hero-stat-l">методов лечения</span>
+      </div>
+      <div class="hero-stat-item">
+        <span class="hero-stat-n">18 000</span>
+        <span class="hero-stat-l">читателей в месяц</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── БЛОК 2: ИСТОРИИ ─── -->
+  <section style="padding: 40px 40px 36px; position: relative; background: #fafaf8;">
+    <div class="note">Акцент на человеке, а не на процедуре. Все карточки одного размера.</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
+      <div>
+        <div class="sec-tag">Блок 2 · Истории пациентов</div>
+        <h2 class="t-h2" style="margin-bottom: 6px;">Мужчины, которые разобрались</h2>
+        <p class="t-body" style="max-width: 480px;">Живые истории с фото, цифрами и честной оценкой. Они прошли через это — и рассказали как всё было на самом деле.</p>
+      </div>
+      <span class="t-link" style="flex-shrink:0; margin-left: 24px;">Все истории →</span>
+    </div>
+    <div class="stories-grid">
+      <div class="story-card">
+        <div class="story-img" style="height: 160px;"></div>
+        <div class="story-body">
+          <div class="story-person">
+            <div class="img-ph" style="width: 36px; height: 36px; border-radius: 50%; flex-shrink:0;"></div>
+            <div>
+              <div class="t-h3">Алексей, 35 лет</div>
+              <div class="t-small">FUE · Москва · 12 мес. наблюдений</div>
+            </div>
+          </div>
+          <p class="t-body" style="font-size: 13px; line-height: 1.65;">«Я 4 года читал форумы и боялся. Потом нашёл GraftHub, изучил 20 историй — и только тогда решился. Без давления, без рекламы.»</p>
+          <div class="story-stats-row">
+            <div class="story-stat-box"><div class="story-stat-n">2800</div><div class="story-stat-l">графтов</div></div>
+            <div class="story-stat-box"><div class="story-stat-n">140k ₽</div><div class="story-stat-l">бюджет</div></div>
+            <div class="story-stat-box"><div class="story-stat-n">★ 5.0</div><div class="story-stat-l">клинике</div></div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <span class="badge b-gray">FUE</span>
+            <span class="badge b-gray">Доволен результатом</span>
+          </div>
+          <span class="t-link">Читать историю →</span>
+        </div>
+      </div>
+      <div class="story-card">
+        <div class="story-img" style="height: 160px;"></div>
+        <div class="story-body">
+          <div class="story-person">
+            <div class="img-ph" style="width: 36px; height: 36px; border-radius: 50%; flex-shrink:0;"></div>
+            <div>
+              <div class="t-h3">Дмитрий, 29 лет</div>
+              <div class="t-small">DHI · Турция</div>
+            </div>
+          </div>
+          <p class="t-body" style="font-size: 13px; line-height: 1.65;">«Выбрал Турцию — втрое дешевле чем в Москве, результат превзошёл ожидания.»</p>
+          <div class="story-stats-row">
+            <div class="story-stat-box"><div class="story-stat-n">3400</div><div class="story-stat-l">графтов</div></div>
+            <div class="story-stat-box"><div class="story-stat-n">95k ₽</div><div class="story-stat-l">бюджет</div></div>
+            <div class="story-stat-box"><div class="story-stat-n">★ 4.8</div><div class="story-stat-l">клинике</div></div>
+          </div>
+          <span class="t-link">Читать →</span>
+        </div>
+      </div>
+      <div class="story-card">
+        <div class="story-img" style="height: 160px;"></div>
+        <div class="story-body">
+          <div class="story-person">
+            <div class="img-ph" style="width: 36px; height: 36px; border-radius: 50%; flex-shrink:0;"></div>
+            <div>
+              <div class="t-h3">Игорь, 41 год</div>
+              <div class="t-small">PRP + FUE · Краснодар</div>
+            </div>
+          </div>
+          <p class="t-body" style="font-size: 13px; line-height: 1.65;">«Сначала попробовал PRP — не помогло. Разобрался на GraftHub, выбрал FUE. Жалею что не сделал раньше.»</p>
+          <div class="story-stats-row">
+            <div class="story-stat-box"><div class="story-stat-n">1900</div><div class="story-stat-l">графтов</div></div>
+            <div class="story-stat-box"><div class="story-stat-n">72k ₽</div><div class="story-stat-l">бюджет</div></div>
+            <div class="story-stat-box"><div class="story-stat-n">★ 4.9</div><div class="story-stat-l">клинике</div></div>
+          </div>
+          <span class="t-link">Читать →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA ПОСЛЕ ИСТОРИЙ -->
+    <div style="margin-top: 24px; background: #f5f5f2; border-radius: 14px; padding: 28px 32px; display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: center;">
+      <div class="note" style="top: 12px;">Конверсионный момент сразу после эмоционального пика. Низкий барьер — только email, не телефон. Результат = лид в базу.</div>
+      <div>
+        <div class="t-h3" style="margin-bottom: 6px; font-size: 16px;">Читаешь и думаешь «это про меня»?</div>
+        <p class="t-body" style="font-size: 13px; color: #777;">Оставь email — пришлём персональную подборку клиник под твою ситуацию и стадию облысения.</p>
+      </div>
+      <div style="display: flex; gap: 0; border: 1.5px solid #ddd; border-radius: 8px; overflow: hidden; background: #fff; flex-shrink: 0;">
+        <input type="email" placeholder="твой@email.ru" style="border: none; outline: none; padding: 11px 16px; font-size: 13px; color: #333; width: 220px;">
+        <button style="background: #1a1a1a; color: #fff; border: none; padding: 11px 20px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;">Получить подборку →</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── БЛОК 3: МЕТОДЫ ─── -->
+  <section style="padding: 40px 40px 36px; background: #fff; position: relative;">
+    <div class="note">Только направления, без конкретных процедур внутри. Пользователь идёт глубже на страницу категории.</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
+      <div>
+        <div class="sec-tag">Блок 3 · Методы лечения</div>
+        <h2 class="t-h2" style="margin-bottom: 6px;">Методы и технологии лечения облысения</h2>
+        <p class="t-body" style="max-width: 540px;">От таблеток до трансплантации — разбираем каждое направление без маркетинговых обещаний.</p>
+      </div>
+      <span class="t-link" style="flex-shrink:0; margin-left: 24px;">Все направления →</span>
+    </div>
+    <div class="methods-grid">
+
+      <div class="method-card">
+        <div class="method-accent-bar" style="background: #ccc;"></div>
+        <div class="t-label" style="margin-bottom: 10px; color: #aaa;">Направление 01</div>
+        <div class="t-h3" style="margin-bottom: 10px; font-size: 17px;">Хирургия</div>
+        <p class="t-body" style="font-size: 13px; line-height: 1.7; color: #555;">Пересадка собственных волосяных фолликулов. Единственный способ навсегда восстановить волосяной покров. Несколько методов с разным уровнем инвазивности и ценой.</p>
+        <div style="margin-top: 16px;"><span class="t-link" style="font-size: 12px;">Разобраться →</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-accent-bar" style="background: #ccc;"></div>
+        <div class="t-label" style="margin-bottom: 10px; color: #aaa;">Направление 02</div>
+        <div class="t-h3" style="margin-bottom: 10px; font-size: 17px;">Медикаментозно</div>
+        <p class="t-body" style="font-size: 13px; line-height: 1.7; color: #555;">Препараты с доказанной эффективностью для замедления и остановки выпадения. Работают на гормональном уровне. Требуют регулярного приёма и врачебного контроля.</p>
+        <div style="margin-top: 16px;"><span class="t-link" style="font-size: 12px;">Разобраться →</span></div>
+      </div>
+
+      <div class="method-card">
+        <div class="method-accent-bar" style="background: #ccc;"></div>
+        <div class="t-label" style="margin-bottom: 10px; color: #aaa;">Направление 03</div>
+        <div class="t-h3" style="margin-bottom: 10px; font-size: 17px;">БАДы</div>
+        <p class="t-body" style="font-size: 13px; line-height: 1.7; color: #555;">Биологически активные добавки для поддержки роста волос. Эффективны при лабораторно подтверждённом дефиците. Не заменяют лечение, но могут быть важным дополнением.</p>
+        <div style="margin-top: 16px;"><span class="t-link" style="font-size: 12px;">Разобраться →</span></div>
+      </div>
+
+      <div class="method-card" style="grid-column: 1 / -1; background: #fafaf8;">
+        <div class="method-accent-bar" style="background: #ccc;"></div>
+        <div style="display: grid; grid-template-columns: 260px 1fr; gap: 40px; align-items: center;">
+          <div>
+            <div class="t-label" style="margin-bottom: 10px; color: #aaa;">Направление 04</div>
+            <div class="t-h3" style="margin-bottom: 10px; font-size: 17px;">Терапия</div>
+            <p class="t-body" style="font-size: 13px; line-height: 1.7; color: #555;">Аппаратные и инъекционные процедуры без операции. Стимулируют фолликулы, улучшают микроциркуляцию. Наиболее эффективны на ранних стадиях облысения.</p>
+            <div style="margin-top: 16px;"><span class="t-link" style="font-size: 12px;">Разобраться →</span></div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span class="badge b-gray" style="font-size: 12px; padding: 5px 12px;">PRP-терапия</span>
+            <span class="badge b-gray" style="font-size: 12px; padding: 5px 12px;">Мезотерапия</span>
+            <span class="badge b-gray" style="font-size: 12px; padding: 5px 12px;">LLLT-лазер</span>
+            <span class="badge b-gray" style="font-size: 12px; padding: 5px 12px;">Микронидлинг</span>
+            <span class="badge b-gray" style="font-size: 12px; padding: 5px 12px;">+ ещё 3 метода</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── QUIZ CTA ─── -->
+  <section class="quiz-strip" style="position: relative;">
+    <div class="note left" style="top: 20px; background: #1a1a1a; border-color: #444; color: #ccc;">Два сценария пользователя: «ещё разбираюсь» и «уже готов». Не продаём — помогаем сориентироваться.</div>
+    <div class="quiz-panel">
+      <div>
+        <div class="t-label" style="color: #555; margin-bottom: 12px;">Не знаешь с чего начать?</div>
+        <h3 style="font-size: 24px; font-weight: 800; color: #fff; line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 12px;">Определи стадию<br>облысения по шкале Норвуда</h3>
+        <p style="font-size: 13px; color: #777; line-height: 1.7;">Пройди тест за 2 минуты — узнаешь какие методы лечения применимы в твоём случае и какой бюджет потребуется.</p>
+      </div>
+      <div class="btn btn-white" style="align-self: flex-start;">Пройти тест бесплатно →</div>
+    </div>
+    <div class="quiz-sep"></div>
+    <div class="quiz-panel">
+      <div>
+        <div class="t-label" style="color: #555; margin-bottom: 12px;">Уже определился с методом?</div>
+        <h3 style="font-size: 24px; font-weight: 800; color: #fff; line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 12px;">Задай вопрос<br>нашему трихологу</h3>
+        <p style="font-size: 13px; color: #777; line-height: 1.7;">Бесплатная онлайн-консультация. Расскажем что важно проверить перед выбором клиники и на что обратить внимание.</p>
+      </div>
+      <div class="btn btn-ghost-white" style="align-self: flex-start;">Задать вопрос →</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── БЛОК 4: КЛИНИКИ ─── -->
+  <section style="padding: 40px 40px 36px; background: #fff; position: relative;">
+    <div class="note">Акцент: мы не продаём клиники. Мы показываем что о них говорят реальные пациенты.</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
+      <div>
+        <div class="sec-tag">Блок 4 · Клиники</div>
+        <h2 class="t-h2" style="margin-bottom: 6px;">Клиники с верифицированными отзывами</h2>
+        <p class="t-body" style="max-width: 520px;">Мы не рекламируем клиники — мы собираем реальный опыт пациентов и проверяем каждый отзыв. Рейтинг формируют люди, а не маркетинг.</p>
+      </div>
+      <span class="t-link" style="flex-shrink:0; margin-left: 24px;">Все клиники →</span>
+    </div>
+    <div class="clinics-grid">
+      <div class="clinic-card">
+        <div class="clinic-img" style="height: 120px;"></div>
+        <div class="clinic-info">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+            <div class="t-h3" style="font-size: 14px;">Клиника Волосово</div>
+            <span class="badge b-gray" style="font-size: 10px;">✓ верифицирована</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <span style="font-size: 13px; color: #888;">★★★★★</span>
+            <span class="t-small">4.9 · 87 отзывов</span>
+          </div>
+          <div class="t-small" style="margin-bottom: 10px;">Москва · FUE, DHI, Сапфировый FUE</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 13px; color: #999;">от 80 000 ₽</span>
+            <span class="t-link">Читать отзывы →</span>
+          </div>
+          <div style="border-top: 1px solid #f0f0ec; padding-top: 10px;">
+            <div class="btn btn-dark" style="width: 100%; justify-content: center; font-size: 12px; padding: 9px 0;">Записаться через GraftHub</div>
+          </div>
+        </div>
+      </div>
+      <div class="clinic-card">
+        <div class="clinic-img" style="height: 120px;"></div>
+        <div class="clinic-info">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+            <div class="t-h3" style="font-size: 14px;">Hair Clinic SPb</div>
+            <span class="badge b-gray" style="font-size: 10px;">✓ верифицирована</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <span style="font-size: 13px; color: #888;">★★★★☆</span>
+            <span class="t-small">4.6 · 42 отзыва</span>
+          </div>
+          <div class="t-small" style="margin-bottom: 10px;">Санкт-Петербург · FUE</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 13px; color: #999;">от 65 000 ₽</span>
+            <span class="t-link">Читать отзывы →</span>
+          </div>
+          <div style="border-top: 1px solid #f0f0ec; padding-top: 10px;">
+            <div class="btn btn-dark" style="width: 100%; justify-content: center; font-size: 12px; padding: 9px 0;">Записаться через GraftHub</div>
+          </div>
+        </div>
+      </div>
+      <div class="clinic-card">
+        <div class="clinic-img" style="height: 120px;"></div>
+        <div class="clinic-info">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+            <div class="t-h3" style="font-size: 14px;">Istanbul Hair Center</div>
+            <span class="badge b-gray" style="font-size: 10px;">Турция</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+            <span style="font-size: 13px; color: #888;">★★★★★</span>
+            <span class="t-small">4.8 · 134 отзыва</span>
+          </div>
+          <div class="t-small" style="margin-bottom: 10px;">Стамбул · FUE, Сапфировый FUE</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <span style="font-size: 13px; color: #999;">от 110 000 ₽</span>
+            <span class="t-link">Читать отзывы →</span>
+          </div>
+          <div style="border-top: 1px solid #f0f0ec; padding-top: 10px;">
+            <div class="btn btn-dark" style="width: 100%; justify-content: center; font-size: 12px; padding: 9px 0;">Записаться через GraftHub</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── БЛОК 5: CTA ─── -->
+  <section class="cta-banner" style="position: relative;">
+    <div class="note">CTA после методов — пациент разобрался в вариантах и морально готов к следующему шагу. Не продаём — предлагаем изучить дальше.</div>
+    <div>
+      <div class="sec-tag" style="margin-bottom: 12px;">Блок 5 · CTA</div>
+      <h2 class="t-h2" style="margin-bottom: 12px; max-width: 440px;">Готов к следующему шагу — но не знаешь куда идти?</h2>
+      <p class="t-body" style="max-width: 440px;">Почитай опыт мужчин которые уже прошли через это. Или найди клинику с реальными отзывами рядом с тобой.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start;">
+      <div class="btn btn-dark">Читать истории пациентов</div>
+      <div class="btn btn-ghost">Найти клинику с отзывами</div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── БЛОК 6: БЛОГ ─── -->
+  <section style="padding: 40px 40px 44px; background: #fff; position: relative;">
+    <div class="note">Magazine-сетка: одна большая featured-статья + две малые. Читается как редакция, а не как каталог.</div>
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 22px;">
+      <div>
+        <div class="sec-tag">Блок 6 · Блог и статьи</div>
+        <h2 class="t-h2" style="margin-bottom: 6px;">Блог, новости, статьи</h2>
+        <p class="t-body" style="max-width: 480px;">Разбираем методы, развенчиваем мифы и рассказываем что реально работает — без рекламных обещаний.</p>
+      </div>
+      <span class="t-link" style="flex-shrink:0; margin-left: 24px;">Все материалы →</span>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-featured">
+        <div class="img-ph" style="height: 220px; border-radius: 0;"></div>
+        <div style="padding: 24px; flex: 1; display: flex; flex-direction: column; gap: 12px;">
+          <span class="badge b-purple" style="align-self: flex-start;">Разбор</span>
+          <h3 class="t-h3" style="font-size: 20px; line-height: 1.3; letter-spacing: -0.3px;">FUE или DHI: в чём реальная разница и как не переплатить за красивое слово</h3>
+          <p class="t-body" style="font-size: 13px;">Клиники часто продают DHI как «улучшенный» FUE и берут за это на 30–50% больше. Разбираемся когда разница оправдана, а когда — нет.</p>
+          <div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center;">
+            <div class="t-small">2 мая 2025 · 7 мин · 18 000 прочтений</div>
+            <span class="t-link">Читать →</span>
+          </div>
+        </div>
+      </div>
+      <div class="blog-small-stack">
+        <div class="blog-small">
+          <div class="blog-small-img" style="width: 84px; height: 76px;"></div>
+          <div style="flex: 1;">
+            <span class="badge b-blue" style="margin-bottom: 8px; display: inline-block;">Новость</span>
+            <div class="t-h3" style="font-size: 14px; margin-bottom: 6px; line-height: 1.4;">Пересадка волос в 2025: почему цены в Турции упали на 20%</div>
+            <div class="t-small">14 мая 2025 · 3 мин</div>
+          </div>
+        </div>
+        <div class="blog-small">
+          <div class="blog-small-img" style="width: 84px; height: 76px;"></div>
+          <div style="flex: 1;">
+            <span class="badge b-green" style="margin-bottom: 8px; display: inline-block;">Гид</span>
+            <div class="t-h3" style="font-size: 14px; margin-bottom: 6px; line-height: 1.4;">Полный гид: подготовка к операции от консультации до первой мойки</div>
+            <div class="t-small">28 апр 2025 · 10 мин</div>
+          </div>
+        </div>
+        <div class="blog-small">
+          <div class="blog-small-img" style="width: 84px; height: 76px;"></div>
+          <div style="flex: 1;">
+            <span class="badge b-amber" style="margin-bottom: 8px; display: inline-block;">Исследование</span>
+            <div class="t-h3" style="font-size: 14px; margin-bottom: 6px; line-height: 1.4;">Миноксидил: что реально работает, а что — маркетинг</div>
+            <div class="t-small">19 апр 2025 · 5 мин</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── EMAIL ПОДПИСКА ─── -->
+  <section style="padding: 56px 40px; background: #f5f5f2; position: relative;">
+    <div class="note">Последний шанс захватить пользователя перед уходом. Низкий барьер: просто email. Ценность — не «подпишись на новости», а конкретная польза.</div>
+    <div style="max-width: 560px; margin: 0 auto; text-align: center;">
+      <div class="sec-tag" style="text-align: center; margin-bottom: 16px;">Email-подписка</div>
+      <h2 class="t-h2" style="margin-bottom: 12px; font-size: 28px;">Разбираться в теме — проще,<br>когда приходят нужные материалы</h2>
+      <p class="t-body" style="margin-bottom: 28px; color: #777;">Раз в неделю — новые истории пациентов, честные разборы методов и обновления в базе клиник. Без спама и рекламы.</p>
+      <div style="display: flex; gap: 0; border: 1.5px solid #ddd; border-radius: 10px; overflow: hidden; background: #fff; max-width: 460px; margin: 0 auto 12px;">
+        <input type="email" placeholder="твой@email.ru" style="border: none; outline: none; padding: 14px 18px; font-size: 14px; color: #333; flex: 1; min-width: 0;">
+        <button style="background: #1a1a1a; color: #fff; border: none; padding: 14px 24px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; letter-spacing: -0.2px;">Подписаться →</button>
+      </div>
+      <p class="t-small" style="color: #bbb;">Уже 4 200 читателей · Отписаться можно в один клик</p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div style="font-size: 20px; font-weight: 900; letter-spacing: -0.8px; color: #fff; margin-bottom: 14px;">Graft<span style="color: #4a90e2;">Hub</span></div>
+        <p style="font-size: 13px; color: #555; line-height: 1.75; max-width: 280px;">Редакционный портал о трихологии и лечении облысения для мужчин. Без рекламы. Только реальный опыт.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Пациентам</div>
+        <a class="footer-link">Истории пациентов</a>
+        <a class="footer-link">Методы лечения</a>
+        <a class="footer-link">Клиники с отзывами</a>
+        <a class="footer-link">Цены и бюджет</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Навигация</div>
+        <a class="footer-link">Выпадение волос</a>
+        <a class="footer-link">Трихология</a>
+        <a class="footer-link">Шкала Норвуда</a>
+        <a class="footer-link">Блог</a>
+      </div>
+      <div>
+        <div class="footer-col-title">Компания</div>
+        <a class="footer-link">О проекте</a>
+        <a class="footer-link">Контакты</a>
+        <a class="footer-link">Клиникам</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 GraftHub</span>
+      <span>Политика конфиденциальности · Оферта</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  function toggleNotes() {
+    document.getElementById('tog').classList.toggle('on');
+    document.getElementById('main').classList.toggle('notes-on');
+  }
+</script>
+</body>
+</html>
